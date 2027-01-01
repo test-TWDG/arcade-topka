@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dzień Otwarty — Ranking Arcade</title>
+  <style>
+    body { background: #05050A; color: #00FFFF; font-family: 'Courier New', monospace; text-align: center; padding: 20px; }
+    h1 { font-size: 32px; text-shadow: 0 0 12px #00FFFF; margin-bottom: 8px; }
+    p { color: #888; font-size: 14px; margin-bottom: 24px; }
+    table { margin: 0 auto; border-collapse: collapse; width: 100%; max-width: 500px; font-size: 20px; background: #0A0F1E; }
+    th, td { border: 2px solid #00FFFF; padding: 12px; }
+    th { background: #101A33; color: #FFFFFF; }
+    tr:nth-child(1) td { color: #FFD700; font-weight: bold; }
+    tr:nth-child(2) td { color: #E0E0E0; font-weight: bold; }
+    tr:nth-child(3) td { color: #CD7F32; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>🚀 ASTEROID TETHER — TOP 10</h1>
+  <p>Ranking Dnia Otwartego (odświeża się automatycznie co 5 sek.)</p>
+  <table>
+    <thead><tr><th>#</th><th>Gracz</th><th>Punkty</th></tr></thead>
+    <tbody id="tabela"><tr><td colspan="3">Ładowanie wyników...</td></tr></tbody>
+  </table>
+
+  <script>
+    const SUPABASE_URL = "https://osxcmzuzuiarkhmbdyif.supabase.co/rest/v1/";
+    const SUPABASE_KEY = "sb_publishable_VyQBFzCUsb2YrL2nQH_vyQ_PZHr5wy5";
+
+    async function pobierzRekordy() {
+      try {
+        const res = await fetch(SUPABASE_URL, {
+          headers: { "apikey": SUPABASE_KEY }
+        });
+        const dane = await res.json();
+        const tbody = document.getElementById("tabela");
+        tbody.innerHTML = "";
+
+        if (!dane || dane.length === 0) {
+          tbody.innerHTML = "<tr><td colspan='3'>Brak wyników — zagraj jako pierwszy!</td></tr>";
+          return;
+        }
+
+        dane.forEach((r, i) => {
+          const tr = document.createElement("tr");
+          const tdPos = document.createElement("td");
+          const tdName = document.createElement("td");
+          const tdScore = document.createElement("td");
+
+          tdPos.textContent = i + 1;
+          tdName.textContent = r.imie;
+          tdScore.textContent = r.punkty + " pkt";
+
+          tr.append(tdPos, tdName, tdScore);
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    pobierzRekordy();
+    setInterval(pobierzRekordy, 5000);
+  </script>
+</body>
+</html>
